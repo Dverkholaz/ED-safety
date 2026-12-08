@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>План безопасности</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Onest:wght@400;500;600&display=swap">
+<style>
+/* Layout: одна колонка, пять карточек-шагов друг под другом, затем срочная помощь и итог.
+   Три основных цвета: шалфей (основной), персик (интенсивность, срочное), лиловый (голод, мысли). */
+:root{
+  --bg:#f5faf7; --surface:#ffffff; --field:#fbfdfc;
+  --ink:#2c423b; --muted:#566a63; --line:#d6e5de;
+  --sage:#78ab99; --sage-soft:#e6f3ed; --sage-mid:#cfe7dd; --sage-deep:#2f6757;
+  --peach:#f2a584; --peach-soft:#fdeee6; --peach-line:#d9754a; --peach-deep:#9c4a25;
+  --lilac:#a597d9; --lilac-soft:#efecfa; --lilac-deep:#574aa3;
+  --track-a:#cfe7dd; --track-b:#fbe3d6; --track-c:#f2a584;
+  --shadow:0 1px 2px rgba(44,66,59,.05),0 10px 30px rgba(44,66,59,.06);
+  --f-display:'Jost','Segoe UI',system-ui,sans-serif;
+  --f-body:'Onest','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13201b; --surface:#1b2b25; --field:#16231e;
+    --ink:#e6f0ec; --muted:#a3b8af; --line:#2d433b;
+    --sage:#7fb5a3; --sage-soft:#213731; --sage-mid:#2b4a40; --sage-deep:#9fd3c0;
+    --peach:#f2a584; --peach-soft:#3b2b23; --peach-line:#f0a07c; --peach-deep:#f6bda2;
+    --lilac:#a99cdd; --lilac-soft:#2a2843; --lilac-deep:#cbc2f2;
+    --track-a:#2b4a40; --track-b:#4a3529; --track-c:#e58f6a;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13201b; --surface:#1b2b25; --field:#16231e;
+  --ink:#e6f0ec; --muted:#a3b8af; --line:#2d433b;
+  --sage:#7fb5a3; --sage-soft:#213731; --sage-mid:#2b4a40; --sage-deep:#9fd3c0;
+  --peach:#f2a584; --peach-soft:#3b2b23; --peach-line:#f0a07c; --peach-deep:#f6bda2;
+  --lilac:#a99cdd; --lilac-soft:#2a2843; --lilac-deep:#cbc2f2;
+  --track-a:#2b4a40; --track-b:#4a3529; --track-c:#e58f6a;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:56px 80px}
+.stack{display:flex;flex-direction:column;gap:32px}
+h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sage-deep);outline-offset:2px}
+
+/* Шапка */
+.hero{display:flex;flex-direction:column;gap:20px;padding-block:8px 4px}
+.eyebrow{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--sage-deep);font-weight:500}
+h1{font-family:var(--f-display);font-weight:300;font-size:clamp(48px,11vw,84px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+.sub{font-size:18px;color:var(--muted);max-width:560px;text-wrap:pretty}
+.source{margin:0 0 8px;padding:0;font-size:13.5px;line-height:1.6;color:var(--muted);text-wrap:pretty}
+.source::before,.source::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sage);vertical-align:middle}
+.source::before{margin-right:10px}
+.source::after{margin-left:10px}
+.status{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.status .dot{width:9px;height:9px;border-radius:50%;background:var(--sage);flex:0 0 9px}
+.status.warn{color:var(--peach-deep)}
+.status.warn .dot{background:var(--peach-line)}
+
+.intro{background:var(--sage-soft);border-radius:28px;padding:36px;display:flex;flex-direction:column;gap:12px}
+.intro .big{font-family:var(--f-display);font-weight:300;font-size:clamp(28px,6vw,40px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.intro .big span{color:var(--sage-deep)}
+.intro p{color:var(--muted);max-width:560px}
+
+/* Карточки-шаги */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:36px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:28px}
+.sh{display:flex;gap:20px;align-items:flex-start}
+.n{flex:0 0 56px;height:56px;border-radius:50%;background:var(--sage-soft);color:var(--sage-deep);display:flex;align-items:center;justify-content:center;font-family:var(--f-display);font-weight:300;font-size:30px}
+.sh h2{font-family:var(--f-display);font-weight:300;font-size:clamp(28px,5vw,36px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.lead{color:var(--muted);margin-top:8px;text-wrap:pretty}
+.block{display:flex;flex-direction:column;gap:16px}
+.block h3{font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--sage-deep)}
+
+/* Поля */
+.fields{display:flex;flex-direction:column;gap:20px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label,.lbl{font-size:15px;font-weight:500}
+textarea,input[type=text]{width:100%;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.5;resize:vertical}
+textarea::placeholder,input::placeholder{color:var(--muted);opacity:1}
+textarea:focus,input[type=text]:focus{outline:3px solid var(--sage-mid);border-color:var(--sage-deep)}
+
+/* Кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;border:1px solid var(--sage-deep);background:var(--sage-soft);color:var(--sage-deep);font-weight:500;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--sage-mid)}
+.btn.quiet{border-color:var(--line);background:transparent;color:var(--muted)}
+.btn.quiet:hover{background:var(--sage-soft)}
+.btn.peach{border-color:var(--peach-deep);background:var(--peach-soft);color:var(--peach-deep)}
+.btn.small{min-height:40px;padding:8px 16px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* Чувства */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--field);cursor:pointer;transition:background .15s}
+.chip:hover{background:var(--sage-soft)}
+.chip[aria-pressed="true"]{background:var(--sage-mid);border-color:var(--sage-deep);color:var(--sage-deep);font-weight:500}
+.chip[aria-pressed="true"]::before{content:"✓";margin-right:8px}
+
+/* Панели шкал */
+.panel{border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:20px}
+.panel.p-peach{background:var(--peach-soft)}
+.panel.p-lilac{background:var(--lilac-soft)}
+.panel.p-sage{background:var(--sage-soft)}
+.panel h3{font-family:var(--f-display);font-weight:400;font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink);line-height:1.2}
+.panel .hint{color:var(--muted);font-size:15px;margin-top:4px}
+.readout{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.readout output{font-family:var(--f-display);font-weight:300;font-size:72px;line-height:1;letter-spacing:-.02em;color:var(--peach-deep);font-variant-numeric:tabular-nums}
+.readout .of{color:var(--muted);font-size:15px}
+.readout .word{font-family:var(--f-display);font-weight:300;font-size:26px;color:var(--ink)}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:999px;background:linear-gradient(90deg,var(--track-a),var(--track-b) 55%,var(--track-c))}
+input[type=range]::-moz-range-track{height:16px;border-radius:999px;background:linear-gradient(90deg,var(--track-a),var(--track-b) 55%,var(--track-c))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:36px;height:36px;margin-top:-10px;border-radius:50%;background:var(--surface);border:4px solid var(--peach-line);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--surface);border:4px solid var(--peach-line);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ticks{display:grid;grid-template-columns:repeat(5,1fr);font-size:13px;color:var(--muted);line-height:1.3;margin-top:-6px}
+.ticks span:nth-child(1){text-align:left}.ticks span:nth-child(5){text-align:right}
+.ticks span:nth-child(2),.ticks span:nth-child(3),.ticks span:nth-child(4){text-align:center}
+
+#hunOut{color:var(--lilac-deep)}
+input[type=range].hun::-webkit-slider-runnable-track{background:linear-gradient(90deg,color-mix(in srgb,var(--lilac) 22%,var(--surface)),var(--lilac))}
+input[type=range].hun::-moz-range-track{background:linear-gradient(90deg,color-mix(in srgb,var(--lilac) 22%,var(--surface)),var(--lilac))}
+input[type=range].hun::-webkit-slider-thumb{border-color:var(--lilac-deep)}
+input[type=range].hun::-moz-range-thumb{border-color:var(--lilac-deep)}
+.insight{background:var(--surface);border-radius:16px;padding:14px 18px;color:var(--ink);font-size:15px}
+
+/* Замеры */
+.empty{border:1.5px dashed var(--line);border-radius:20px;padding:28px 20px;text-align:center;color:var(--muted);background:var(--surface)}
+.loglist{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.loglist li{background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;font-variant-numeric:tabular-nums}
+.timer{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Списки */
+.checks{display:flex;flex-direction:column;gap:12px}
+.check{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--field);cursor:pointer}
+.check:hover{background:var(--sage-soft)}
+.check input{appearance:none;-webkit-appearance:none;flex:0 0 24px;width:24px;height:24px;margin:1px 0 0;border:2px solid var(--sage-deep);border-radius:8px;background:var(--surface);display:grid;place-content:center;cursor:pointer}
+.check input:checked{background:var(--sage-mid)}
+.check input:checked::after{content:"✓";color:var(--sage-deep);font-size:16px;line-height:1}
+.check .tx{min-width:0;flex:1}
+.check .tx b{font-weight:600}
+.check .tx span{color:var(--muted)}
+.rm{flex:0 0 auto;min-width:36px;min-height:36px;border:none;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;border-radius:50%}
+.rm:hover{background:var(--peach-soft);color:var(--peach-deep)}
+.addrow{display:flex;gap:10px}
+.addrow input{flex:1;min-width:0}
+.note{background:var(--sage-soft);border-radius:18px;padding:16px 20px;font-size:15px}
+.note b{color:var(--sage-deep);font-weight:600}
+
+/* Мысли */
+.thought{background:var(--lilac-soft);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.thought .th{font-family:var(--f-display);font-weight:400;font-size:21px;line-height:1.25;color:var(--lilac-deep)}
+.thought .th small{display:block;font-family:var(--f-body);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-bottom:4px}
+.thought textarea{background:var(--surface)}
+.thought input[type=text]{background:var(--surface)}
+
+/* Разбор */
+.steps{display:flex;flex-direction:column;gap:14px}
+.arrow{display:flex;gap:14px}
+.arrow i{font-style:normal;color:var(--sage-deep);font-weight:600}
+.qs{display:flex;flex-direction:column;gap:12px}
+.q{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding:16px 18px;border-radius:18px;background:var(--field);border:1px solid var(--line)}
+.q p{flex:1 1 260px;min-width:0}
+.seg{display:flex;gap:8px}
+.seg button{min-width:72px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--sage-mid);border-color:var(--sage-deep);color:var(--sage-deep);font-weight:500}
+
+/* Срочная помощь и итог */
+.urgent{background:var(--peach-soft);border-color:transparent;box-shadow:none}
+.urgent .n{background:var(--surface);color:var(--peach-deep)}
+.urgent h2{color:var(--ink)}
+.urgent ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.urgent li{display:flex;gap:14px}
+.urgent li::before{content:"";flex:0 0 9px;height:9px;border-radius:50%;background:var(--peach-line);margin-top:10px}
+.urgent textarea,.urgent input[type=text]{background:var(--surface)}
+.contacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.closing{background:var(--lilac-soft);border-color:transparent;box-shadow:none;padding:44px 36px}
+.closing h2{font-family:var(--f-display);font-weight:300;font-size:clamp(32px,7vw,48px);line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+.closing p{font-size:18px;max-width:600px;text-wrap:pretty}
+.closing p.soft{color:var(--muted);font-size:16px}
+.cl{gap:14px}
+.panel.cl h3{font-family:var(--f-display);font-weight:300;font-size:clamp(26px,5.5vw,34px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.cl p{margin:0}
+.cl p.soft{color:var(--muted)}
+.tools{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.tools .small-note{font-size:14px;color:var(--muted);max-width:600px}
+#copyBox{display:none;min-height:180px;font-size:14px}
+#copyMsg{font-size:14px;color:var(--sage-deep)}
+
+@media (max-width:520px){
+  .wrap{padding-block:32px 56px}
+  .stack{gap:20px}
+  .card,.intro{padding:24px 20px;border-radius:24px;gap:24px}
+  .closing{padding:32px 22px}
+  .sh{gap:14px}
+  .n{flex-basis:44px;height:44px;font-size:24px}
+  .panel{padding:20px 16px}
+  .readout output{font-size:60px}
+  .check{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<main class="wrap">
+<div class="stack">
+
+<header class="hero">
+  <p class="source">План основан на когнитивно-поведенческой терапии расстройств пищевого поведения CBT-E (Fairburn, Cooper, Shafran, 2003) и на работах Dalle Grave и Calugi.</p>
+  <h1>План безопасности</h1>
+  <p class="sub">Что делать, когда появляется импульс к срыву.<br>Заполните страницу в спокойный момент и возвращайтесь к ней, когда она понадобится.</p>
+  <div class="status" id="status" role="status"><span class="dot"></span><span id="statusText">Ответы сохраняются на этом устройстве</span></div>
+</header>
+
+<aside class="intro">
+  <p class="big">Импульс — не приказ.<br><span>Он ослабевает.</span></p>
+  <p>Если занять себя на 1–2 часа и не заглушать чувство едой, желание сорваться спадает. Эмоция проходит сама, и это можно проверить на опыте.</p>
+</aside>
+
+<!-- Шаг 1 -->
+<section class="card" id="s1" aria-labelledby="h1s">
+  <div class="sh"><div class="n" aria-hidden="true">1</div>
+    <div><h2 id="h1s">Заметить первый сигнал</h2><p class="lead">При первых признаках импульса сразу открывайте эту страницу, не ждите, пока станет сильнее. Опишите свои сигналы, чтобы узнавать их раньше.</p></div></div>
+  <div class="fields">
+    <div class="field"><label for="f_body">Что происходит в теле</label><textarea id="f_body" data-f="sig_body" rows="2" placeholder="Например: сжимается в груди, тянет на кухню"></textarea></div>
+    <div class="field"><label for="f_thoughts">Какие мысли появляются</label><textarea id="f_thoughts" data-f="sig_thoughts" rows="2" placeholder="Например: «я больше не могу», «одну штуку можно»"></textarea></div>
+    <div class="field"><label for="f_triggers">В каких ситуациях это случается</label><textarea id="f_triggers" data-f="sig_triggers" rows="2" placeholder="Например: выходной в одиночестве, после ссоры, перед экзаменом"></textarea></div>
+  </div>
+</section>
+
+<!-- Шаг 2 -->
+<section class="card" id="s2" aria-labelledby="h2s">
+  <div class="sh"><div class="n" aria-hidden="true">2</div>
+    <div><h2 id="h2s">Назвать чувство и измерить его</h2><p class="lead">Назовите чувство, оцените его интенсивность и физический голод. Повторяйте замер каждые 5 минут и смотрите, как чувство меняется.</p></div></div>
+
+  <div class="block">
+    <h3>Что я чувствую</h3>
+    <div class="chips" id="feelings" role="group" aria-label="Чувства"></div>
+    <div class="field"><label for="f_other">Другое чувство</label><input type="text" id="f_other" data-f="feeling_other" placeholder="Своими словами"></div>
+  </div>
+
+  <div class="panel p-peach">
+    <div><h3 id="intLabel">Интенсивность эмоции</h3><p class="hint">Двигайте ползунок: от «едва заметно» до «сильнее всего».</p></div>
+    <div class="readout"><output id="intOut" for="inten">50</output><span class="of">из 100</span><span class="word" id="intWord">заметно</span></div>
+    <div>
+      <input type="range" id="inten" min="0" max="100" step="1" value="50" aria-labelledby="intLabel">
+      <div class="ticks" aria-hidden="true"><span>едва заметно</span><span>слабо</span><span>заметно</span><span>сильно</span><span>максимум</span></div>
+    </div>
+  </div>
+
+  <div class="panel p-lilac">
+    <div><h3 id="hunLabel">Физический голод в теле</h3><p class="hint">Урчит в животе, слабость, трудно сосредоточиться. Если голода нет, а тянет к еде, это может быть про чувство, а не про еду.</p></div>
+    <div class="readout"><output id="hunOut" for="hunger">50</output><span class="of">из 100</span><span class="word" id="hunWord"></span></div>
+    <div>
+      <input type="range" class="hun" id="hunger" min="0" max="100" step="1" value="50" aria-labelledby="hunLabel">
+      <div class="ticks" aria-hidden="true"><span>нет голода</span><span>слабый</span><span>умеренный</span><span>сильный</span><span>очень сильный</span></div>
+    </div>
+    <p class="insight" id="hunInsight"></p>
+  </div>
+
+  <div class="panel p-sage">
+    <div><p class="hint">Записывайте интенсивность эмоции и голод каждые 5 минут. Так видно, как волна идёт на спад.</p></div>
+    <div id="chartHost"></div>
+    <p class="insight" id="logInsight" hidden></p>
+    <ul class="loglist" id="logList"></ul>
+    <div class="row">
+      <button type="button" class="btn" id="addLog">Записать замер</button>
+      <button type="button" class="btn quiet small" id="undoLog">Убрать последний</button>
+      <button type="button" class="btn quiet small" id="clearLog">Очистить замеры</button>
+    </div>
+    <p class="timer" id="timer" aria-live="off"></p>
+  </div>
+</section>
+
+<!-- Шаг 3 -->
+<section class="card" id="s3" aria-labelledby="h3s">
+  <div class="sh"><div class="n" aria-hidden="true">3</div>
+    <div><h2 id="h3s">Альтернативные действия</h2><p class="lead">Эмоция похожа на волну: её нужно переждать, не переходя к заместительным действиям вроде переедания или очищения. Поэтому альтернативные действия стоит найти для себя заранее. Отметьте, что подходит вам, и добавьте своё.</p></div></div>
+  <div class="checks" id="acts"></div>
+  <div class="block">
+    <h3>Мои варианты</h3>
+    <div class="checks" id="myActs"></div>
+    <form class="addrow" id="addActForm" autocomplete="off">
+      <input type="text" id="newAct" placeholder="Что ещё мне помогает" aria-label="Новый вариант">
+      <button type="submit" class="btn">Добавить</button>
+    </form>
+  </div>
+  <p class="note"><b>Отсрочка ≠ голодание.</b> Если подошло время приёма пищи по плану, едим по плану.</p>
+</section>
+
+<!-- Шаг 4 -->
+<section class="card" id="s4" aria-labelledby="h4s">
+  <div class="sh"><div class="n" aria-hidden="true">4</div>
+    <div><h2 id="h4s">Ответы на «разрешающие» мысли</h2><p class="lead">Эти мысли «разрешают» сорваться. Заметьте их и запишите свои ответы. Готовые можно менять.</p></div></div>
+  <div class="fields" id="thoughts"></div>
+  <div class="block">
+    <h3>Мои мысли</h3>
+    <div class="fields" id="myThoughts"></div>
+    <div><button type="button" class="btn" id="addThought">Добавить свою мысль</button></div>
+  </div>
+</section>
+
+<!-- Шаг 5 -->
+<section class="card" id="s5" aria-labelledby="h5s">
+  <div class="sh"><div class="n" aria-hidden="true">5</div>
+    <div><h2 id="h5s">Если срыв случился</h2><p class="lead">Срыв не обнуляет мои усилия. Это нехватка навыка, а не слабость.</p></div></div>
+  <div class="steps">
+    <p class="arrow"><i>→</i><span><b>Возвращаемся к плану питания сразу.</b> Не откладывая на завтра и без компенсации съеденного.</span></p>
+    <p class="arrow"><i>→</i><span><b>Вносим запись в дневник эмоций.</b></span></p>
+    <p class="arrow"><i>→</i><span><b>Отвечаем на три вопроса:</b></span></p>
+  </div>
+  <div class="qs" id="qs"></div>
+  <div class="panel p-lilac cl">
+    <h3 id="hclose">Срыв — не проигрыш, а часть научения</h3>
+    <p>Если вы попробовали и не получилось, вы продвинулись дальше, чем если бы не пробовали вовсе. Навык растёт от попыток, а не от их безупречности.</p>
+    <p class="soft">Вернитесь к плану питания, ничего не компенсируя, и в следующий раз попробуйте снова. Каждая попытка остаётся с вами как опыт.</p>
+  </div>
+  <div class="field"><label for="f_qnote">Что я заметил(а)</label><textarea id="f_qnote" data-f="qnote" rows="3" placeholder="Что было до срыва, какое чувство, что помогло бы в следующий раз"></textarea></div>
+  <div><button type="button" class="btn quiet small" id="resetQ">Начать новый разбор</button></div>
+</section>
+
+<!-- Срочная помощь -->
+<section class="card urgent" id="help" aria-labelledby="hhelp">
+  <div class="sh"><div class="n" aria-hidden="true">!</div>
+    <div><h2 id="hhelp">Когда нужна срочная помощь</h2><p class="lead">Не ждите следующей сессии, если:</p></div></div>
+  <ul>
+    <li>есть мысли о самоповреждении или о суициде;</li>
+    <li>появляется тяга к злоупотреблению алкоголем или психоактивными веществами;</li>
+    <li>рвота или компенсация повторяются, остановиться не удаётся.</li>
+  </ul>
+  <div class="contacts">
+    <div class="field"><label for="c_spec">Мой специалист</label><input type="text" id="c_spec" data-f="c_spec" placeholder="Имя и телефон"></div>
+    <div class="field"><label for="c_person">Близкий человек</label><input type="text" id="c_person" data-f="c_person" placeholder="Имя и телефон"></div>
+    <div class="field"><label for="c_emerg">Экстренная помощь</label><input type="text" id="c_emerg" data-f="c_emerg" placeholder="Номер службы региона"></div>
+  </div>
+</section>
+
+<div class="tools">
+  <div class="row">
+    <button type="button" class="btn" id="copyPlan">Скопировать мой план текстом</button>
+  </div>
+  <p id="copyMsg" role="status"></p>
+  <textarea id="copyBox" readonly aria-label="Текст плана для копирования"></textarea>
+  <p class="small-note">Все ответы хранятся только в браузере на этом устройстве и никуда не отправляются. В другом браузере или в приватном окне страница откроется пустой, поэтому текстовую копию плана стоит сохранить.</p>
+</div>
+
+</div>
+</main>
+
+<script>
+(function(){
+  var KEY='safety-plan-v1';
+  var storageOk=true;
+
+  var FEELINGS=['Тревога','Злость','Стыд','Вина','Страх','Одиночество','Грусть','Обида','Скука','Усталость'];
+  var PRE_ACTS=[
+    {id:'a1',b:'Сменить место:',t:'перейти в другую комнату или выйти из дома, подальше от еды.'},
+    {id:'a2',b:'Написать или позвонить:',t:'близкому человеку из списка внизу страницы, о еде можно не говорить.'},
+    {id:'a3',b:'Прогулка с целью:',t:'до конкретной точки и обратно, с музыкой или подкастом.'},
+    {id:'a4',b:'Занять руки и голову:',t:'уборка, пазл, рисование, учёба, отложенная задача.'},
+    {id:'a5',b:'Душ или ванна:',t:'переключиться на тёплую воду и ощущения в теле, пока волна проходит.'}
+  ];
+  var PRE_THOUGHTS=[
+    {id:'t1',th:'«Я не справлюсь с этими эмоциями без срыва»',a:'Эмоции могут быть неприятны, но не опасны. Через время интенсивность эмоции неизбежно начнёт спадать — я смогу переждать пиковый момент.'},
+    {id:'t3',th:'«Потом отработаю, поголодаю или очищусь»',a:'Компенсация не поможет мне справиться, она станет способом избегания и запустит новый круг. Я справлюсь с импульсом без неё.'}
+  ];
+  var QUESTIONS=[
+    {id:'q1',t:'Нарушил(а) ли я перед этим правило питания?'},
+    {id:'q2',t:'Ел(а) ли я слишком мало за последние сутки?'},
+    {id:'q3',t:'Предшествовало ли событие или перемена настроения?'}
+  ];
+
+  function defaults(){return {f:{},feelings:[],intensity:50,hunger:50,hs:100,log:[],acts:{},myActs:[],ans:{},myThoughts:[],q:{}};}
+  var S=defaults();
+
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      if(raw){
+        var o=JSON.parse(raw), d=defaults();
+        for(var k in d){ if(o && o[k]!==undefined && o[k]!==null) d[k]=o[k]; }
+        if(!Array.isArray(d.feelings)) d.feelings=[];
+        if(!Array.isArray(d.log)) d.log=[];
+        if(!Array.isArray(d.myActs)) d.myActs=[];
+        if(!Array.isArray(d.myThoughts)) d.myThoughts=[];
+        ['f','acts','ans','q'].forEach(function(k){ if(typeof d[k]!=='object'||Array.isArray(d[k])) d[k]={}; });
+        if(typeof d.intensity!=='number') d.intensity=50;
+        if(o.hs!==100){
+          if(typeof o.hunger==='number') d.hunger=Math.min(100,o.hunger*10);
+          d.log.forEach(function(e){ if(e && typeof e.h==='number') e.h=Math.min(100,e.h*10); });
+        }
+        d.hs=100;
+        S=d;
+      }
+      localStorage.setItem(KEY+'-probe','1'); localStorage.removeItem(KEY+'-probe');
+    }catch(e){ storageOk=false; }
+  }
+
+  var saveTimer=null, lastSaved=null;
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){
+      try{ localStorage.setItem(KEY,JSON.stringify(S)); storageOk=true; lastSaved=new Date(); }
+      catch(e){ storageOk=false; }
+      showStatus();
+    },250);
+  }
+  function hhmm(ts){ return new Date(ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+  function showStatus(){
+    var el=document.getElementById('status'), tx=document.getElementById('statusText');
+    if(!storageOk){ el.className='status warn'; tx.textContent='Не удаётся сохранять в этом браузере (возможно, приватный режим). Ответы пропадут при закрытии.'; return; }
+    el.className='status';
+    tx.textContent= lastSaved ? 'Сохранено на этом устройстве · '+hhmm(lastSaved) : 'Ответы сохраняются на этом устройстве';
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function $(id){ return document.getElementById(id); }
+
+  /* двухшаговая кнопка подтверждения */
+  function confirmBtn(btn,armedText,action){
+    var orig=btn.textContent, timer=null, armed=false;
+    btn.addEventListener('click',function(){
+      if(!armed){ armed=true; btn.textContent=armedText; timer=setTimeout(function(){armed=false;btn.textContent=orig;},4000); return; }
+      clearTimeout(timer); armed=false; btn.textContent=orig; action();
+    });
+  }
+
+  /* текстовые поля */
+  function bindFields(){
+    document.querySelectorAll('[data-f]').forEach(function(el){
+      var k=el.getAttribute('data-f');
+      el.value=S.f[k]||'';
+      if(!el.__bound){
+        el.__bound=true;
+        el.addEventListener('input',function(){ S.f[k]=el.value; save(); });
+      }
+    });
+  }
+
+  /* чувства */
+  function renderFeelings(){
+    var host=$('feelings'); host.innerHTML='';
+    FEELINGS.forEach(function(name){
+      var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=name;
+      b.setAttribute('aria-pressed', S.feelings.indexOf(name)>-1?'true':'false');
+      b.addEventListener('click',function(){
+        var i=S.feelings.indexOf(name);
+        if(i>-1) S.feelings.splice(i,1); else S.feelings.push(name);
+        b.setAttribute('aria-pressed', i>-1?'false':'true'); save();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  /* сила чувства */
+  function intWord(v){ return v<20?'едва заметно':v<40?'слабо':v<60?'заметно':v<80?'сильно':'очень сильно'; }
+  function renderIntensity(){
+    var s=$('inten'); s.value=S.intensity;
+    $('intOut').textContent=S.intensity; $('intWord').textContent=intWord(S.intensity);
+    s.setAttribute('aria-valuetext',S.intensity+' из 100, '+intWord(S.intensity));
+  }
+
+  /* голод */
+  function hunWord(h){ return h<10?'голода нет':h<30?'слабый':h<50?'лёгкий':h<70?'заметный':h<90?'сильный':'очень сильный'; }
+  function renderHunger(){
+    var s=$('hunger'); s.value=S.hunger;
+    $('hunOut').textContent=S.hunger; $('hunWord').textContent=hunWord(S.hunger);
+    s.setAttribute('aria-valuetext',S.hunger+' из 100, '+hunWord(S.hunger));
+    var t;
+    if(S.hunger<20) t='Голода в теле почти нет. Тянет к еде скорее из-за чувства, поэтому подойдут альтернативные действия из шага 3.';
+    else if(S.hunger>=50) t='';
+    else t='Голод лёгкий. Можно выбрать альтернативное действие и сверить время ближайшего приёма пищи по плану.';
+    $('hunInsight').textContent=t; $('hunInsight').hidden=!t;
+  }
+
+  /* замеры */
+  function renderLog(){
+    var host=$('chartHost'), ins=$('logInsight'), list=$('logList'), n=S.log.length;
+    if(!n){
+      host.innerHTML='<div class="empty">Здесь появятся ваши замеры. Выставьте интенсивность эмоции и голод ползунками и нажмите «Записать замер».</div>';
+      ins.hidden=true; list.innerHTML=''; updateTimer(); return;
+    }
+    host.innerHTML='';
+    list.innerHTML=S.log.slice(-12).map(function(e){
+      return '<li>'+hhmm(e.t)+' · интенсивность '+e.v+(e.h!==null&&e.h!==undefined?' · голод '+e.h:'')+'</li>';
+    }).join('');
+    if(n>=2){
+      var a=S.log[0].v, b=S.log[n-1].v, t;
+      if(b<a) t='Было '+a+', стало '+b+'. Чувство идёт на спад.';
+      else if(b===a) t='Пока без изменений. Это нормально: продолжайте занимать себя и замеряйте дальше.';
+      else t='Пока выше, чем в начале. Так бывает: продолжайте занимать себя и замеряйте дальше.';
+      ins.textContent=t; ins.hidden=false;
+    } else ins.hidden=true;
+    updateTimer();
+  }
+  function updateTimer(){
+    var el=$('timer'), n=S.log.length;
+    if(!n){ el.textContent=''; return; }
+    var el_s=Math.floor((Date.now()-S.log[n-1].t)/1000);
+    if(el_s<300){ var r=300-el_s; el.textContent='Следующий замер через '+Math.floor(r/60)+':'+('0'+(r%60)).slice(-2); }
+    else if(el_s<1800) el.textContent='Пора сделать новый замер.';
+    else el.textContent='';
+  }
+
+  /* занятия */
+  function checkRow(id,checked,html,removable,onChange,onRemove){
+    var lab=document.createElement('label'); lab.className='check';
+    var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=!!checked;
+    cb.addEventListener('change',function(){ onChange(cb.checked); });
+    var tx=document.createElement('span'); tx.className='tx'; tx.innerHTML=html;
+    lab.appendChild(cb); lab.appendChild(tx);
+    if(removable){
+      var rm=document.createElement('button'); rm.type='button'; rm.className='rm'; rm.setAttribute('aria-label','Удалить'); rm.textContent='×';
+      rm.addEventListener('click',function(e){ e.preventDefault(); onRemove(); });
+      lab.appendChild(rm);
+    }
+    return lab;
+  }
+  function renderActs(){
+    var host=$('acts'); host.innerHTML='';
+    PRE_ACTS.forEach(function(a){
+      host.appendChild(checkRow(a.id,S.acts[a.id],'<b>'+esc(a.b)+'</b> <span>'+esc(a.t)+'</span>',false,function(v){ S.acts[a.id]=v; save(); }));
+    });
+    var my=$('myActs'); my.innerHTML='';
+    S.myActs.forEach(function(a,i){
+      my.appendChild(checkRow(a.id,a.done,'<b>'+esc(a.text)+'</b>',true,
+        function(v){ a.done=v; save(); },
+        function(){ S.myActs.splice(i,1); renderActs(); save(); }));
+    });
+  }
+
+  /* мысли */
+  function renderThoughts(){
+    var host=$('thoughts'); host.innerHTML='';
+    PRE_THOUGHTS.forEach(function(p){
+      var box=document.createElement('div'); box.className='thought';
+      var id='ta_'+p.id;
+      box.innerHTML='<p class="th"><small>Мысль</small>'+esc(p.th)+'</p><div class="field"><label for="'+id+'">Мой ответ</label><textarea id="'+id+'" rows="2"></textarea></div>';
+      var ta=box.querySelector('textarea');
+      ta.value = (S.ans[p.id]!==undefined) ? S.ans[p.id] : p.a;
+      ta.addEventListener('input',function(){ S.ans[p.id]=ta.value; save(); });
+      host.appendChild(box);
+    });
+    var my=$('myThoughts'); my.innerHTML='';
+    S.myThoughts.forEach(function(m,i){
+      var box=document.createElement('div'); box.className='thought';
+      box.innerHTML='<div class="field"><label for="mt_t'+i+'">Моя мысль</label><input type="text" id="mt_t'+i+'"></div>'+
+        '<div class="field"><label for="mt_a'+i+'">Мой ответ</label><textarea id="mt_a'+i+'" rows="2"></textarea></div>'+
+        '<div><button type="button" class="btn quiet small">Удалить</button></div>';
+      var inp=box.querySelector('input'), ta=box.querySelector('textarea'), del=box.querySelector('button');
+      inp.value=m.t||''; ta.value=m.a||'';
+      inp.addEventListener('input',function(){ m.t=inp.value; save(); });
+      ta.addEventListener('input',function(){ m.a=ta.value; save(); });
+      del.addEventListener('click',function(){ S.myThoughts.splice(i,1); renderThoughts(); save(); });
+      my.appendChild(box);
+    });
+  }
+
+  /* разбор срыва */
+  function renderQ(){
+    var host=$('qs'); host.innerHTML='';
+    QUESTIONS.forEach(function(q){
+      var row=document.createElement('div'); row.className='q';
+      row.innerHTML='<p>'+esc(q.t)+'</p><div class="seg" role="group" aria-label="'+esc(q.t)+'"><button type="button" data-v="yes">Да</button><button type="button" data-v="no">Нет</button></div>';
+      Array.prototype.forEach.call(row.querySelectorAll('button'),function(b){
+        b.setAttribute('aria-pressed', S.q[q.id]===b.getAttribute('data-v')?'true':'false');
+        b.addEventListener('click',function(){
+          var v=b.getAttribute('data-v'); S.q[q.id]=(S.q[q.id]===v)?null:v; renderQ(); save();
+        });
+      });
+      host.appendChild(row);
+    });
+  }
+
+  /* копия плана */
+  function planText(){
+    var L=[], f=S.f;
+    function line(k,v){ if(v&&String(v).trim()) L.push(k+': '+String(v).trim()); }
+    L.push('ПЛАН БЕЗОПАСНОСТИ','');
+    L.push('1. Мои первые сигналы');
+    line('В теле',f.sig_body); line('Мысли',f.sig_thoughts); line('Ситуации',f.sig_triggers);
+    L.push('','3. Чем займусь на 1–2 часа');
+    PRE_ACTS.forEach(function(a){ if(S.acts[a.id]) L.push('• '+a.b+' '+a.t); });
+    S.myActs.forEach(function(a){ if(a.text) L.push('• '+a.text); });
+    L.push('','4. Мои ответы на «разрешающие» мысли');
+    PRE_THOUGHTS.forEach(function(p){ var a=(S.ans[p.id]!==undefined)?S.ans[p.id]:p.a; L.push(p.th+' → '+a); });
+    S.myThoughts.forEach(function(m){ if(m.t||m.a) L.push('«'+(m.t||'')+'» → '+(m.a||'')); });
+    L.push('','5. Если случился срыв: сразу вернуться к плану питания, без компенсации. Внести запись в дневник эмоций, ответить на три вопроса.');
+    L.push('','Срочная помощь: мысли о самоповреждении или суициде, вред себе, алкоголь или вещества, неудержимая компенсация.');
+    line('Специалист',f.c_spec); line('Близкий человек',f.c_person); line('Экстренная помощь',f.c_emerg);
+    L.push('','Срыв — не проигрыш, а часть научения. Если вы попробовали и не получилось, вы продвинулись дальше, чем если бы не пробовали вовсе.');
+    return L.join('\n');
+  }
+
+  function renderAll(){
+    bindFields(); renderFeelings(); renderIntensity(); renderHunger(); renderLog(); renderActs(); renderThoughts(); renderQ();
+  }
+
+  function init(){
+    load(); renderAll(); showStatus();
+
+    $('inten').addEventListener('input',function(){
+      S.intensity=+this.value; renderIntensity(); save();
+    });
+    $('hunger').addEventListener('input',function(){
+      S.hunger=+this.value; renderHunger(); save();
+    });
+    $('addLog').addEventListener('click',function(){
+      S.log.push({t:Date.now(),v:S.intensity,h:S.hunger,fe:S.feelings.slice()});
+      if(S.log.length>50) S.log=S.log.slice(-50);
+      renderLog(); save();
+    });
+    $('undoLog').addEventListener('click',function(){ S.log.pop(); renderLog(); save(); });
+    confirmBtn($('clearLog'),'Нажмите ещё раз',function(){ S.log=[]; renderLog(); save(); });
+
+    $('addActForm').addEventListener('submit',function(e){
+      e.preventDefault();
+      var v=$('newAct').value.trim(); if(!v) return;
+      S.myActs.push({id:'m'+Date.now(),text:v,done:true}); $('newAct').value=''; renderActs(); save();
+    });
+    $('addThought').addEventListener('click',function(){
+      S.myThoughts.push({t:'',a:''}); renderThoughts(); save();
+      var el=$('mt_t'+(S.myThoughts.length-1)); if(el) el.focus();
+    });
+    confirmBtn($('resetQ'),'Нажмите ещё раз',function(){ S.q={}; S.f.qnote=''; renderQ(); bindFields(); save(); });
+
+    $('copyPlan').addEventListener('click',function(){
+      var txt=planText(), msg=$('copyMsg'), box=$('copyBox');
+      function manual(){ box.style.display='block'; box.value=txt; box.focus(); box.select(); msg.textContent='Не удалось скопировать автоматически. Текст выделен, скопируйте его вручную.'; }
+      try{
+        navigator.clipboard.writeText(txt).then(function(){ msg.textContent='План скопирован.'; box.style.display='none'; },manual);
+      }catch(e){ manual(); }
+    });
+
+    setInterval(updateTimer,1000);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
